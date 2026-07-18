@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Periodic Table</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a12;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #8b8b9e;
+            
+            /* Category Colors */
+            --c-alkali: #ff4757;
+            --c-alkaline: #ffa502;
+            --c-transition: #2ed573;
+            --c-post: #1e90ff;
+            --c-metalloid: #a29bfe;
+            --c-nonmetal: #ff6b81;
+            --c-halogen: #7bed9f;
+            --c-noble: #70a1ff;
+            --c-lanthanide: #eccc68;
+            --c-actinide: #ff7f50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(30, 144, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 71, 87, 0.08) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 200;
+            letter-spacing: 0.5rem;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, #8b8b9e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+            margin-top: 5px;
+        }
+
+        .layout-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* Table Grid */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(45px, 1fr));
+            grid-template-rows: repeat(7, 1fr) 10px repeat(2, 1fr); /* Gap for Lanthanides */
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .element {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            border-radius: 6px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .element::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--cat-color);
+            opacity: 0.8;
+            transition: width 0.3s ease;
+        }
+
+        .element:hover {
+            transform: scale(1.15) translateY(-5px);
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px var(--cat-color);
+            border-color: var(--cat-color);
+        }
+
+        .element:hover::before {
+            width: 100%;
+            opacity: 0.1;
+        }
+
+        .element.active {
+            transform: scale(1.15);
+            border-color: var(--cat-color);
+            box-shadow: 0 0 20px var(--cat-color);
+            z-index: 10;
+        }
+
+        .num {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-align: right;
+            line-height: 1;
+        }
+
+        .sym {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+            margin: 2px 0;
+        }
+
+        .mass {
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* Category Styling */
+        .cat-alkali { --cat-color: var(--c-alkali); }
+        .cat-alkaline { --cat-color: var(--c-alkaline); }
+        .cat-transition { --cat-color: var(--c-transition); }
+        .cat-post { --cat-color: var(--c-post); }
+        .cat-metalloid { --cat-color: var(--c-metalloid); }
+        .cat-nonmetal { --cat-color: var(--c-nonmetal); }
+        .cat-halogen { --cat-color: var(--c-halogen); }
+        .cat-noble { --cat-color: var(--c-noble); }
+        .cat-lanthanide { --cat-color: var(--c-lanthanide); }
+        .cat-actinide { --cat-color: var(--c-actinide); }
+
+        /* Detail Panel */
+        .detail-panel {
+            width: 300px;
+            min-height: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 30px;
+            position: sticky;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .detail-panel h2 {
+            font-size: 4rem;
+            font-weight: 200;
+            margin-bottom: 5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .detail-panel .element-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .detail-panel .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--cat-color);
+            color: var(--cat-color);
+            margin-bottom: 30px;
+            align-self: flex-start;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat-item h4 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            max-width: 1000px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .legend-item:hover { color: var(--text-primary); }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--dot-color);
+            box-shadow: 0 0 8px var(--dot-color);
+        }
+
+        @media (max-width: 1024px) {
+            .layout-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .detail-panel {
+                width: 100%;
+                position: relative;
+                top: 0;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a12; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Periodic Table</h1>
+        <p>Interactive Elements Reference</p>
+    </header>
+
+    <div class="layout-container">
+        <div class="periodic-table" id="tableContainer"></div>
+
+        <div class="detail-panel" id="detailPanel" style="--cat-color: #1e90ff;">
+            <div class="category-badge" id="detailCategory">Select an Element</div>
+            <h2 id="detailSymbol">—</h2>
+            <div class="element-name" id="detailName">Hover or click</div>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <h4>Atomic Number</h4>
+                    <p id="detailNumber">—</p>
+                </div>
+                <div class="stat-item">
+                    <h4>Atomic Mass</h4>
+                    <p id="detailMass">—</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <script>
+        const elements = [
+            {num:1, sym:'H', name:'Hydrogen', mass:'1.008', cat:'nonmetal', col:1, row:1},
+            {num:2, sym:'He', name:'Helium', mass:'4.002', cat:'noble', col:18, row:1},
+            {num:3, sym:'Li', name:'Lithium', mass:'6.94', cat:'alkali', col:1, row:2},
+            {num:4, sym:'Be', name:'Beryllium', mass:'9.012', cat:'alkaline', col:2, row:2},
+            {num:5, sym:'B', name:'Boron', mass:'10.81', cat:'metalloid', col:13, row:2},
+            {num:6, sym:'C', name:'Carbon', mass:'12.01', cat:'nonmetal', col:14, row:2},
+            {num:7, sym:'N', name:'Nitrogen', mass:'14.01', cat:'nonmetal', col:15, row:2},
+            {num:8, sym:'O', name:'Oxygen', mass:'16.00', cat:'nonmetal', col:16, row:2},
+            {num:9, sym:'F', name:'Fluorine', mass:'19.00', cat:'halogen', col:17, row:2},
+            {num:10, sym:'Ne', name:'Neon', mass:'20.18', cat:'noble', col:18, row:2},
+            {num:11, sym:'Na', name:'Sodium', mass:'22.99', cat:'alkali', col:1, row:3},
+            {num:12, sym:'Mg', name:'Magnesium', mass:'24.31', cat:'alkaline', col:2, row:3},
+            {num:13, sym:'Al', name:'Aluminum', mass:'26.98', cat:'post', col:13, row:3},
+            {num:14, sym:'Si', name:'Silicon', mass:'28.09', cat:'metalloid', col:14, row:3},
+            {num:15, sym:'P', name:'Phosphorus', mass:'30.97', cat:'nonmetal', col:15, row:3},
+            {num:16, sym:'S', name:'Sulfur', mass:'32.07', cat:'nonmetal', col:16, row:3},
+            {num:17, sym:'Cl', name:'Chlorine', mass:'35.45', cat:'halogen', col:17, row:3},
+            {num:18, sym:'Ar', name:'Argon', mass:'39.95', cat:'noble', col:18, row:3},
+            {num:19, sym:'K', name:'Potassium', mass:'39.10', cat:'alkali', col:1, row:4},
+            {num:20, sym:'Ca', name:'Calcium', mass:'40.08', cat:'alkaline', col:2, row:4},
+            {num:21, sym:'Sc', name:'Scandium', mass:'44.96', cat:'transition', col:3, row:4},
+            {num:22, sym:'Ti', name:'Titanium', mass:'47.87', cat:'transition', col:4, row:4},
+            {num:23, sym:'V', name:'Vanadium', mass:'50.94', cat:'transition', col:5, row:4},
+            {num:24, sym:'Cr', name:'Chromium', mass:'52.00', cat:'transition', col:6, row:4},
+            {num:25, sym:'Mn', name:'Manganese', mass:'54.94', cat:'transition', col:7, row:4},
+            {num:26, sym:'Fe', name:'Iron', mass:'55.85', cat:'transition', col:8, row:4},
+            {num:27, sym:'Co', name:'Cobalt', mass:'58.93', cat:'transition', col:9, row:4},
+            {num:28, sym:'Ni', name:'Nickel', mass:'58.69', cat:'transition', col:10, row:4},
+            {num:29, sym:'Cu', name:'Copper', mass:'63.55', cat:'transition', col:11, row:4},
+            {num:30, sym:'Zn', name:'Zinc', mass:'65.38', cat:'transition', col:12, row:4},
+            {num:31, sym:'Ga', name:'Gallium', mass:'69.72', cat:'post', col:13, row:4},
+            {num:32, sym:'Ge', name:'Germanium', mass:'72.63', cat:'metalloid', col:14, row:4},
+            {num:33, sym:'As', name:'Arsenic', mass:'74.92', cat:'metalloid', col:15, row:4},
+            {num:34, sym:'Se', name:'Selenium', mass:'78.97', cat:'nonmetal', col:16, row:4},
+            {num:35, sym:'Br', name:'Bromine', mass:'79.90', cat:'halogen', col:17, row:4},
+            {num:36, sym:'Kr', name:'Krypton', mass:'83.80', cat:'noble', col:18, row:4},
+            {num:37, sym:'Rb', name:'Rubidium', mass:'85.47', cat:'alkali', col:1, row:5},
+            {num:38, sym:'Sr', name:'Strontium', mass:'87.62', cat:'alkaline', col:2, row:5},
+            {num:39, sym:'Y', name:'Yttrium', mass:'88.91', cat:'transition', col:3, row:5},
+            {num:40, sym:'Zr', name:'Zirconium', mass:'91.22', cat:'transition', col:4, row:5},
+            {num:41, sym:'Nb', name:'Niobium', mass:'92.91', cat:'transition', col:5, row:5},
+            {num:42, sym:'Mo', name:'Molybdenum', mass:'95.95', cat:'transition', col:6, row:5},
+            {num:43, sym:'Tc', name:'Technetium', mass:'98.00', cat:'transition', col:7, row:5},
+            {num:44, sym:'Ru', name:'Ruthenium', mass:'101.07', cat:'transition', col:8, row:5},
+            {num:45, sym:'Rh', name:'Rhodium', mass:'102.91', cat:'transition', col:9, row:5},
+            {num:46, sym:'Pd', name:'Palladium', mass:'106.42', cat:'transition', col:10, row:5},
+            {num:47, sym:'Ag', name:'Silver', mass:'107.87', cat:'transition', col:11, row:5},
+            {num:48, sym:'Cd', name:'Cadmium', mass:'112.41', cat:'transition', col:12, row:5},
+            {num:49, sym:'In', name:'Indium', mass:'114.82', cat:'post', col:13, row:5},
+            {num:50, sym:'Sn', name:'Tin', mass:'118.71', cat:'post', col:14, row:5},
+            {num:51, sym:'Sb', name:'Antimony', mass:'121.76', cat:'metalloid', col:15, row:5},
+            {num:52, sym:'Te', name:'Tellurium', mass:'127.60', cat:'metalloid', col:16, row:5},
+            {num:53, sym:'I', name:'Iodine', mass:'126.90', cat:'halogen', col:17, row:5},
+            {num:54, sym:'Xe', name:'Xenon', mass:'131.29', cat:'noble', col:18, row:5},
+            {num:55, sym:'Cs', name:'Cesium', mass:'132.91', cat:'alkali', col:1, row:6},
+            {num:56, sym:'Ba', name:'Barium', mass:'137.33', cat:'alkaline', col:2, row:6},
+            // Lanthanides (placed in row 9 for grid layout)
+            {num:57, sym:'La', name:'Lanthanum', mass:'138.91', cat:'lanthanide', col:3, row:9},
+            {num:58, sym:'Ce', name:'Cerium', mass:'140.12', cat:'lanthanide', col:4, row:9},
+            {num:59, sym:'Pr', name:'Praseodymium', mass:'140.91', cat:'lanthanide', col:5, row:9},
+            {num:60, sym:'Nd', name:'Neodymium', mass:'144.24', cat:'lanthanide', col:6, row:9},
+            {num:61, sym:'Pm', name:'Promethium', mass:'145.00', cat:'lanthanide', col:7, row:9},
+            {num:62, sym:'Sm', name:'Samarium', mass:'150.36', cat:'lanthanide', col:8, row:9},
+            {num:63, sym:'Eu', name:'Europium', mass:'151.96', cat:'lanthanide', col:9, row:9},
+            {num:64, sym:'Gd', name:'Gadolinium', mass:'157.25', cat:'lanthanide', col:10, row:9},
+            {num:65, sym:'Tb', name:'Terbium', mass:'158.93', cat:'lanthanide', col:11, row:9},
+            {num:66, sym:'Dy', name:'Dysprosium', mass:'162.50', cat:'lanthanide', col:12, row:9},
+            {num:67, sym:'Ho', name:'Holmium', mass:'164.93', cat:'lanthanide', col:13, row:9},
+            {num:68, sym:'Er', name:'Erbium', mass:'167.26', cat:'lanthanide', col:14, row:9},
+            {num:69, sym:'Tm', name:'Thulium', mass:'168.93', cat:'lanthanide', col:15, row:9},
+            {num:70, sym:'Yb', name:'Ytterbium', mass:'173.05', cat:'lanthanide', col:16, row:9},
+            {num:71, sym:'Lu', name:'Lutetium', mass:'174.97', cat:'lanthanide', col:17, row:9},
+            // Resume Row 6
+            {num:72, sym:'Hf', name:'Hafnium', mass:'178.49', cat:'transition', col:4, row:6},
+            {num:73, sym:'Ta', name:'Tantalum', mass:'180.95', cat:'transition', col:5, row:6},
+            {num:74, sym:'W', name:'Tungsten', mass:'183.84', cat:'transition', col:6, row:6},
+            {num:75, sym:'Re', name:'Rhenium', mass:'186.21', cat:'transition', col:7, row:6},
+            {num:76, sym:'Os', name:'Osmium', mass:'190.23', cat:'transition', col:8, row:6},
+            {num:77, sym:'Ir', name:'Iridium', mass:'192.22', cat:'transition', col:9, row:6},
+            {num:78, sym:'Pt', name:'Platinum', mass:'195.08', cat:'transition', col:10, row:6},
+            {num:79, sym:'Au', name:'Gold', mass:'196.97', cat:'transition', col:11, row:6},
+            {num:80, sym:'Hg', name:'Mercury', mass:'200.59', cat:'transition', col:12, row:6},
+            {num:81, sym:'Tl', name:'Thallium', mass:'204.38', cat:'post', col:13, row:6},
+            {num:82, sym:'Pb', name:'Lead', mass:'207.2', cat:'post', col:14, row:6},
+            {num:83, sym:'Bi', name:'Bismuth', mass:'208.98', cat:'post', col:15, row:6},
+            {num:84, sym:'Po', name:'Polonium', mass:'209.00', cat:'post', col:16, row:6},
+            {num:85, sym:'At', name:'Astatine', mass:'210.00', cat:'halogen', col:17, row:6},
+            {num:86, sym:'Rn', name:'Radon', mass:'222.00', cat:'noble', col:18, row:6},
+            {num:87, sym:'Fr', name:'Francium', mass:'223.00', cat:'alkali', col:1, row:7},
+            {num:88, sym:'Ra', name:'Radium', mass:'226.00', cat:'alkaline', col:2, row:7},
+            // Actinides (placed in row 10 for grid layout)
+            {num:89, sym:'Ac', name:'Actinium', mass:'227.00', cat:'actinide', col:3, row:10},
+            {num:90, sym:'Th', name:'Thorium', mass:'232.04', cat:'actinide', col:4, row:10},
+            {num:91, sym:'Pa', name:'Protactinium', mass:'231.04', cat:'actinide', col:5, row:10},
+            {num:92, sym:'U', name:'Uranium', mass:'238.03', cat:'actinide', col:6, row:10},
+            {num:93, sym:'Np', name:'Neptunium', mass:'237.00', cat:'actinide', col:7, row:10},
+            {num:94, sym:'Pu', name:'Plutonium', mass:'244.00', cat:'actinide', col:8, row:10},
+            {num:95, sym:'Am', name:'Americium', mass:'243.00', cat:'actinide', col:9, row:10},
+            {num:96, sym:'Cm', name:'Curium', mass:'247.00', cat:'actinide', col:10, row:10},
+            {num:97, sym:'Bk', name:'Berkelium', mass:'247.00', cat:'actinide', col:11, row:10},
+            {num:98, sym:'Cf', name:'Californium', mass:'251.00', cat:'actinide', col:12, row:10},
+            {num:99, sym:'Es', name:'Einsteinium', mass:'252.00', cat:'actinide', col:13, row:10},
+            {num:100, sym:'Fm', name:'Fermium', mass:'257.00', cat:'actinide', col:14, row:10},
+            {num:101, sym:'Md', name:'Mendelevium', mass:'258.00', cat:'actinide', col:15, row:10},
+            {num:102, sym:'No', name:'Nobelium', mass:'259.00', cat:'actinide', col:16, row:10},
+            {num:103, sym:'Lr', name:'Lawrencium', mass:'266.00', cat:'actinide', col:17, row:10},
+            // Resume Row 7
+            {num:104, sym:'Rf', name:'Rutherfordium', mass:'267.00', cat:'transition', col:4, row:7},
+            {num:105, sym:'Db', name:'Dubnium', mass:'268.00', cat:'transition', col:5, row:7},
+            {num:106, sym:'Sg', name:'Seaborgium', mass:'269.00', cat:'transition', col:6, row:7},
+            {num:107, sym:'Bh', name:'Bohrium', mass:'270.00', cat:'transition', col:7, row:7},
+            {num:108, sym:'Hs', name:'Hassium', mass:'269.00', cat:'transition', col:8, row:7},
+            {num:109, sym:'Mt', name:'Meitnerium', mass:'278.00', cat:'transition', col:9, row:7},
+            {num:110, sym:'Ds', name:'Darmstadtium', mass:'281.00', cat:'transition', col:10, row:7},
+            {num:111, sym:'Rg', name:'Roentgenium', mass:'282.00', cat:'transition', col:11, row:7},
+            {num:112, sym:'Cn', name:'Copernicium', mass:'285.00', cat:'transition', col:12, row:7},
+            {num:113, sym:'Nh', name:'Nihonium', mass:'286.00', cat:'post', col:13, row:7},
+            {num:114, sym:'Fl', name:'Flerovium', mass:'289.00', cat:'post', col:14, row:7},
+            {num:115, sym:'Mc', name:'Moscovium', mass:'290.00', cat:'post', col:15, row:7},
+            {num:116, sym:'Lv', name:'Livermorium', mass:'293.00', cat:'post', col:16, row:7},
+            {num:117, sym:'Ts', name:'Tennessine', mass:'294.00', cat:'halogen', col:17, row:7},
+            {num:118, sym:'Og', name:'Oganesson', mass:'294.00', cat:'noble', col:18, row:7}
+        ];
+
+        const categories = {
+            'alkali': 'Alkali Metals',
+            'alkaline': 'Alkaline Earth',
+            'transition': 'Transition Metals',
+            'post': 'Post-Transition',
+            'metalloid': 'Metalloids',
+            'nonmetal': 'Non-Metals',
+            'halogen': 'Halogens',
+            'noble': 'Noble Gases',
+            'lanthanide': 'Lanthanides',
+            'actinide': 'Actinides'
+        };
+
+        const tableContainer = document.getElementById('tableContainer');
+        const detailPanel = document.getElementById('detailPanel');
+        let activeElement = null;
+
+        // Render Elements
+        elements.forEach(el => {
+            const div = document.createElement('div');
+            div.className = `element cat-${el.cat}`;
+            div.style.gridColumn = el.col;
+            div.style.gridRow = el.row;
+            div.innerHTML = `
+                <div class="num">${el.num}</div>
+                <div class="sym">${el.sym}</div>
+                <div class="mass">${el.mass}</div>
+            `;
+            
+            div.addEventListener('click', () => {
+                if(activeElement) activeElement.classList.remove('active');
+                div.classList.add('active');
+                activeElement = div;
+                updateDetailPanel(el);
+            });
+
+            tableContainer.appendChild(div);
+        });
+
+        function updateDetailPanel(el) {
+            document.getElementById('detailCategory').textContent = categories[el.cat];
+            document.getElementById('detailSymbol').textContent = el.sym;
+            document.getElementById('detailName').textContent = el.name;
+            document.getElementById('detailNumber').textContent = el.num;
+            document.getElementById('detailMass').textContent = el.mass;
+            
+            // Update panel theme color
+            const root = getComputedStyle(document.documentElement);
+            const catColor = root.getPropertyValue(`--c-${el.cat}`).trim();
+            detailPanel.style.setProperty('--cat-color', catColor);
+        }
+
+        // Render Legend
+        const legend = document.getElementById('legend');
+        Object.keys(categories).forEach(key => {
+            const item = document.createElement('div');
+            item.className = 'legend-item';
+            item.innerHTML = `
+                <div class="legend-dot" style="--dot-color: var(--c-${key})"></div>
+                <span>${categories[key]}</span>
+            `;
+            legend.appendChild(item);
+        });
+    </script>
+</body>
+</html>
